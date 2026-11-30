@@ -93,6 +93,9 @@ describe('HealthService', () => {
       expect(result.uptimeMs).toBeGreaterThanOrEqual(0);
       expect(result).toHaveProperty('timestamp');
       expect(typeof result.timestamp).toBe('string');
+      expect(result).toHaveProperty('version');
+      expect(result).toHaveProperty('memory');
+      expect(result.memory).toHaveProperty('heapUsedMb');
     });
 
     it('should return increasing uptime on subsequent calls', () => {

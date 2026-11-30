@@ -37,12 +37,31 @@ export class HealthService {
   }
 
   /** Simple liveness — always returns healthy if the process is running */
-  getLiveness(): { status: string; uptimeMs: number; timestamp: string } {
-    return this.otel.withSpanSync('health.get-liveness', () => ({
-      status: 'alive',
-      uptimeMs: Date.now() - this.startupTime,
-      timestamp: new Date().toISOString(),
-    }));
+  getLiveness(): {
+    status: string;
+    uptimeMs: number;
+    timestamp: string;
+    version?: string;
+    memory?: {
+      heapUsedMb: number;
+      heapTotalMb: number;
+      rssMb: number;
+    };
+  } {
+    return this.otel.withSpanSync('health.get-liveness', () => {
+      const mem = process.memoryUsage();
+      return {
+        status: 'alive',
+        uptimeMs: Date.now() - this.startupTime,
+        timestamp: new Date().toISOString(),
+        version: process.version,
+        memory: {
+          heapUsedMb: Math.round((mem.heapUsed / 1024 / 1024) * 100) / 100,
+          heapTotalMb: Math.round((mem.heapTotal / 1024 / 1024) * 100) / 100,
+          rssMb: Math.round((mem.rss / 1024 / 1024) * 100) / 100,
+        },
+      };
+    });
   }
 
   /** Detailed readiness — checks all critical dependencies in parallel */
