@@ -345,7 +345,7 @@ export class SessionGateway
           timestampMs: BigInt(Date.now()),
         },
       })
-      .catch((error) => {
+      .catch((error: unknown) => {
         this.logger.error(`Failed to persist conversation turn for session ${sessionId}`, error);
       });
   }
